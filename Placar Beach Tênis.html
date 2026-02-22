@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Beach Tennis">
+    <meta name="theme-color" content="#121212">
+    <title>Placar Beach Tennis</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --primary-color: #ccff00;
+            --secondary-color: #00e5ff;
+            --text-color: #ffffff;
+            --text-muted: #b0b0b0;
+            --danger-color: #ff4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+
+           html, body {
+            width: 100%;
+            height: auto;
+            overflow-x: hidden;
+            overflow-y: auto;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            justify-content: flex-start;
+        }
+
+        /* Aviso de Orientação */
+        #orientation-warning {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            z-index: 300;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .warning-content {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .warning-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        @media (orientation: portrait) {
+            #orientation-warning {
+                display: flex;
+            }
+            #setup-screen, #game-screen {
+                display: none !important;
+            }
+        }
+
+        #setup-screen {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-color);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .setup-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 90vw;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .setup-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-mode {
+            flex: 1;
+            background: #333;
+            border: 2px solid transparent;
+            color: white;
+            padding: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.85rem;
+        }
+
+        .btn-mode span {
+            font-size: 0.7rem;
+            font-weight: normal;
+            opacity: 0.7;
+        }
+
+        .btn-mode.active {
+            border-color: var(--primary-color);
+            background: rgba(204, 255, 0, 0.1);
+            color: var(--primary-color);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .btn-option {
+            background: #333;
+            border: 2px solid transparent;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .btn-option.active {
+            border-color: var(--primary-color);
+            background: rgba(204, 255, 0, 0.1);
+            color: var(--primary-color);
+        }
+
+        .btn-start {
+            background: var(--primary-color);
+            color: black;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            text-transform: uppercase;
+            margin-top: 8px;
+            box-shadow: 0 5px 15px rgba(204, 255, 0, 0.3);
+        }
+
+        #game-screen {
+            display: none;
+            flex-direction: column;
+            padding: 8px;
+            width: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            flex-shrink: 0;
+        }
+
+        .match-info {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .reset-btn {
+            background: transparent;
+            border: 1px solid #444;
+            color: var(--text-muted);
+            padding: 5px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        .status-bar {
+            height: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary-color);
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .teams-container {
+            display: flex;
+            flex: 1;
+            gap: 8px;
+            margin-top: 5px;
+        }
+
+        .team-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .team-column.winner {
+            transform: scale(1.02);
+        }
+
+        .team-column.loser {
+            opacity: 0.3;
+        }
+
+        .team-name {
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 6px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .team-column.winner .team-name {
+            background: rgba(204, 255, 0, 0.3);
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .score-box {
+            flex: 1.5;
+            background: var(--card-bg);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.3s ease;
+            overflow: hidden;
+            touch-action: none;
+            min-height: 80px;
+        }
+
+        .score-box:active {
+            transform: scale(0.98);
+            background: #252525;
+        }
+
+        .team-column.winner .score-box {
+            background: rgba(204, 255, 0, 0.1);
+            border: 3px solid var(--primary-color);
+        }
+
+        .score-label {
+            position: absolute;
+            top: 8px;
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .score-value {
+            font-size: 6rem;
+            font-weight: 900;
+            line-height: 0.9;
+        }
+
+        .team-column.winner .score-value {
+            color: var(--primary-color);
+        }
+
+        .games-row {
+            flex: 0.8;
+            background: #2a2a2a;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            min-height: 50px;
+        }
+
+        .team-column.winner .games-row {
+            background: rgba(204, 255, 0, 0.2);
+            border: 2px solid var(--primary-color);
+        }
+
+        .games-label {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .games-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+
+        .team-column.winner .games-value {
+            color: var(--primary-color);
+        }
+
+        .sets-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .set-indicator {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .set-indicator.winner {
+            color: var(--primary-color);
+        }
+
+        .set-label {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .set-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .winner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .winner-text {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            animation: pulse 1s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .undo-hint {
+            position: absolute;
+            bottom: 5px;
+            font-size: 0.5rem;
+            color: #444;
+        }        
+        
+        /* Rodapé Global */
+        .footer {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 10px;
+            text-align: center;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(204, 255, 0, 0.2);
+            /* z-index: 500; */
+        }
+
+        .footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Otimizações para landscape */
+        @media (orientation: landscape) {
+            body {
+                padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            }
+
+            #game-screen {
+                padding: 5px;
+            }
+
+            .header {
+                padding: 5px;
+                gap: 10px;
+            }
+
+            .match-info {
+                font-size: 0.7rem;
+            }
+
+            .reset-btn {
+                padding: 4px 10px;
+                font-size: 0.7rem;
+            }
+
+            .status-bar {
+                height: 30px;
+                font-size: 0.75rem;
+            }
+
+            .teams-container {
+                gap: 6px;
+            }
+
+            .team-name {
+                font-size: 0.85rem;
+                padding: 4px;
+            }
+
+            .score-box {
+                border-radius: 12px;
+                min-height: 70px;
+            }
+
+            .score-value {
+                font-size: 5.5rem;
+            }
+
+            .games-row {
+                border-radius: 10px;
+                min-height: 45px;
+            }
+
+            .games-value {
+                font-size: 2.2rem;
+            }
+
+            .sets-row {
+                padding: 8px;
+                gap: 12px;
+            }
+
+            .set-value {
+                font-size: 1rem;
+            }
+
+            .winner-text {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- AVISO DE ORIENTAÇÃO -->
+    <div id="orientation-warning">
+        <div class="warning-icon">📱</div>
+        <div class="warning-content">
+            <div style="font-size: 1.2rem; margin-bottom: 10px;">Gire o celular</div>
+            <div style="font-size: 0.9rem; color: var(--text-muted);">Para melhor experiência, use o modo horizontal</div>
+        </div>
+    </div>
+
+    <!-- TELA DE CONFIGURAÇÃO -->
+    <div id="setup-screen">
+        <div class="setup-card">
+            <h1>Beach Tennis</h1>
+            
+            <div class="setup-group">
+                <label>Modo de Jogo:</label>
+                <div class="mode-selector">
+                    <button class="btn-mode active" id="mode-prof" onclick="selectMode('prof')">
+                        PROFISSIONAL
+                        <span>Sets e Games</span>
+                    </button>
+                    <button class="btn-mode" id="mode-ama" onclick="selectMode('ama')">
+                        AMADOR
+                        <span>Vitória Direta</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="setup-group" id="prof-options">
+                <label>Sets para vencer a partida:</label>
+                <div class="options-grid">
+                    <button class="btn-option active" onclick="setConfig('sets', 2, this)">2</button>
+                    <button class="btn-option" onclick="setConfig('sets', 3, this)">3</button>
+                    <button class="btn-option" onclick="setConfig('sets', 4, this)">4</button>
+                </div>
+            </div>
+
+            <div class="setup-group" id="ama-options" style="display: none;">
+                <label>Games para vencer a partida:</label>
+                <div class="options-grid">
+                    <button class="btn-option" onclick="setConfig('games', 4, this)">4</button>
+                    <button class="btn-option" onclick="setConfig('games', 5, this)">5</button>
+                    <button class="btn-option active" onclick="setConfig('games', 6, this)">6</button>
+                </div>
+            </div>
+
+            <button class="btn-start" onclick="startMatch()">Iniciar Partida</button>
+        </div>
+    </div>
+
+    <!-- TELA DO PLACAR -->
+    <div id="game-screen">
+        <div class="header">
+            <div class="match-info" id="match-info-text">Modo Profissional</div>
+            <button class="reset-btn" onclick="confirmReset()">Resetar</button>
+        </div>
+
+        <div class="status-bar" id="status-bar">Partida Iniciada</div>
+
+        <div class="teams-container">
+            <div class="team-column" id="team-column-a">
+                <div class="team-name">DUPLA A</div>
+                <div class="score-box" id="score-box-a" 
+                     onmousedown="handleStart(event, 'A')" 
+                     ontouchstart="handleStart(event, 'A')">
+                    <span class="score-label">PONTOS</span>
+                    <span class="score-value" id="score-a">0</span>
+                    <span class="undo-hint">↓ Deslize</span>
+                </div>
+                <div class="games-row">
+                    <span class="games-label">GAMES</span>
+                    <span class="games-value" id="games-a">0</span>
+                </div>
+            </div>
+
+            <div class="team-column" id="team-column-b">
+                <div class="team-name">DUPLA B</div>
+                <div class="score-box" id="score-box-b" 
+                     onmousedown="handleStart(event, 'B')" 
+                     ontouchstart="handleStart(event, 'B')">
+                    <span class="score-label">PONTOS</span>
+                    <span class="score-value" id="score-b">0</span>
+                    <span class="undo-hint">↓ Deslize</span>
+                </div>
+                <div class="games-row">
+                    <span class="games-label">GAMES</span>
+                    <span class="games-value" id="games-b">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sets-row" id="sets-display">
+            <div class="set-indicator" id="set-indicator-a">
+                <span class="set-label">SETS (A)</span>
+                <span class="set-value" id="sets-a">0</span>
+            </div>
+            <div style="font-size: 1rem; color: #444;">VS</div>
+            <div class="set-indicator" id="set-indicator-b">
+                <span class="set-label">SETS (B)</span>
+                <span class="set-value" id="sets-b">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- OVERLAY DE VENCEDOR -->
+    <div id="winner-overlay" class="winner-overlay">
+        <div class="winner-text" id="winner-name">DUPLA A VENCEU!</div>
+        <button class="btn-start" onclick="location.reload()">Nova Partida</button>
+    </div>
+
+    <!-- RODAPÉ GLOBAL -->
+    <div class="footer">Desenvolvido por <a href="https://github.com/yanbfs" target="_blank">Yan Santos</a></div>
+
+    <script>
+        let config = {
+            mode: 'prof',
+            setsToWin: 2,
+            gamesToWin: 6
+        };
+
+        let state = {
+            pointsA: 0,
+            pointsB: 0,
+            gamesA: 0,
+            gamesB: 0,
+            setsA: 0,
+            setsB: 0,
+            isTieBreak: false,
+            isMatchTieBreak: false,
+            history: [],
+            gameOver: false
+        };
+
+        const gamePoints = ["0", "15", "30", "40"];
+
+        function selectMode(mode) {
+            config.mode = mode;
+            document.getElementById('mode-prof').classList.toggle('active', mode === 'prof');
+            document.getElementById('mode-ama').classList.toggle('active', mode === 'ama');
+            document.getElementById('prof-options').style.display = mode === 'prof' ? 'block' : 'none';
+            document.getElementById('ama-options').style.display = mode === 'ama' ? 'block' : 'none';
+        }
+
+        function setConfig(type, val, btn) {
+            if (type === 'sets') config.setsToWin = val;
+            if (type === 'games') config.gamesToWin = val;
+            btn.parentElement.querySelectorAll('.btn-option').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function startMatch() {
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+            
+            const infoText = document.getElementById('match-info-text');
+            const setsDisplay = document.getElementById('sets-display');
+
+            if (config.mode === 'ama') {
+                infoText.innerText = `Amador - ${config.gamesToWin} games`;
+                setsDisplay.style.display = 'none';
+            } else {
+                infoText.innerText = `Profissional - ${config.setsToWin * 2 - 1} sets`;
+                setsDisplay.style.display = 'flex';
+            }
+            
+            saveHistory(); // Salvar estado inicial (0-0)
+            updateDisplay();
+        }
+
+        function addPoint(team) {
+            if (state.gameOver) return;
+
+            saveHistory();
+
+            if (state.isMatchTieBreak) {
+                handleMatchTieBreak(team);
+            } else if (state.isTieBreak) {
+                handleTieBreak(team);
+            } else {
+                handleNormalGame(team);
+            }
+
+            updateDisplay();
+            checkMatchWinner();
+        }
+
+        function handleNormalGame(team) {
+            if (team === 'A') {
+                if (state.pointsA === 3) winGame('A');
+                else state.pointsA++;
+            } else {
+                if (state.pointsB === 3) winGame('B');
+                else state.pointsB++;
+            }
+        }
+
+        function handleTieBreak(team) {
+            if (team === 'A') state.pointsA++;
+            else state.pointsB++;
+
+            if (state.pointsA >= 7 && (state.pointsA - state.pointsB) >= 2) winGame('A');
+            else if (state.pointsB >= 7 && (state.pointsB - state.pointsA) >= 2) winGame('B');
+        }
+
+        function handleMatchTieBreak(team) {
+            if (team === 'A') state.pointsA++;
+            else state.pointsB++;
+
+            if (state.pointsA >= 10 && (state.pointsA - state.pointsB) >= 2) winSet('A');
+            else if (state.pointsB >= 10 && (state.pointsB - state.pointsA) >= 2) winSet('B');
+        }
+
+        function winGame(team) {
+            state.pointsA = 0;
+            state.pointsB = 0;
+            state.isTieBreak = false;
+
+            if (team === 'A') state.gamesA++;
+            else state.gamesB++;
+
+            if (config.mode === 'ama') {
+                checkAmateurWinner();
+            } else {
+                checkSetWinner();
+            }
+        }
+
+        function checkAmateurWinner() {
+            if (state.gamesA >= config.gamesToWin) showWinner("DUPLA A");
+            else if (state.gamesB >= config.gamesToWin) showWinner("DUPLA B");
+        }
+
+        function checkSetWinner() {
+            if (state.gamesA >= 6 && (state.gamesA - state.gamesB) >= 2) winSet('A');
+            else if (state.gamesB >= 6 && (state.gamesB - state.gamesA) >= 2) winSet('B');
+            else if (state.gamesA === 6 && state.gamesB === 6) {
+                state.isTieBreak = true;
+                state.pointsA = 0;
+                state.pointsB = 0;
+            }
+        }
+
+        function winSet(team) {
+            state.gamesA = 0;
+            state.gamesB = 0;
+            state.pointsA = 0;
+            state.pointsB = 0;
+            state.isTieBreak = false;
+            state.isMatchTieBreak = false;
+
+            if (team === 'A') state.setsA++;
+            else state.setsB++;
+
+            checkMatchWinner();
+
+            if (!state.gameOver) {
+                const totalSetsNeeded = config.setsToWin;
+                if (state.setsA === totalSetsNeeded - 1 && state.setsB === totalSetsNeeded - 1) {
+                    state.isMatchTieBreak = true;
+                }
+            }
+        }
+
+        function checkMatchWinner() {
+            if (config.mode === 'prof') {
+                if (state.setsA === config.setsToWin) showWinner("DUPLA A");
+                else if (state.setsB === config.setsToWin) showWinner("DUPLA B");
+            }
+        }
+
+        function showWinner(name) {
+            state.gameOver = true;
+            if (name === "DUPLA A") {
+                document.getElementById('team-column-a').classList.add('winner');
+                document.getElementById('team-column-b').classList.add('loser');
+                if(config.mode === 'prof') document.getElementById('set-indicator-a').classList.add('winner');
+            } else {
+                document.getElementById('team-column-b').classList.add('winner');
+                document.getElementById('team-column-a').classList.add('loser');
+                if(config.mode === 'prof') document.getElementById('set-indicator-b').classList.add('winner');
+            }
+            document.getElementById('winner-name').innerText = `${name} VENCEU!`;
+            document.getElementById('winner-overlay').style.display = 'flex';
+        }
+
+        function updateDisplay() {
+            const scoreA = document.getElementById('score-a');
+            const scoreB = document.getElementById('score-b');
+            const statusBar = document.getElementById('status-bar');
+
+            if (state.isMatchTieBreak) {
+                scoreA.innerText = state.pointsA;
+                scoreB.innerText = state.pointsB;
+                statusBar.innerText = "MATCH TIE-BREAK (10)";
+                statusBar.style.color = "var(--secondary-color)";
+            } else if (state.isTieBreak) {
+                scoreA.innerText = state.pointsA;
+                scoreB.innerText = state.pointsB;
+                statusBar.innerText = "TIE-BREAK (7)";
+                statusBar.style.color = "var(--secondary-color)";
+            } else {
+                scoreA.innerText = gamePoints[state.pointsA];
+                scoreB.innerText = gamePoints[state.pointsB];
+                statusBar.innerText = "GAME";
+                statusBar.style.color = "var(--primary-color)";
+            }
+
+            document.getElementById('games-a').innerText = state.gamesA;
+            document.getElementById('games-b').innerText = state.gamesB;
+            document.getElementById('sets-a').innerText = state.setsA;
+            document.getElementById('sets-b').innerText = state.setsB;
+        }
+
+        let touchStartY = 0;
+        let touchStartX = 0;
+        let currentTeam = null;
+        let isProcessing = false;
+        const CLICK_COOLDOWN = 300;
+        const DRAG_THRESHOLD = 30;
+
+        function handleStart(e, team) {
+            if (isProcessing) return;
+            e.preventDefault();
+            touchStartY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+            touchStartX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+            currentTeam = team;
+            const moveHandler = (ev) => handleMove(ev);
+            const endHandler = (ev) => {
+                handleEnd(ev);
+                window.removeEventListener('mousemove', moveHandler);
+                window.removeEventListener('mouseup', endHandler);
+                window.removeEventListener('touchmove', moveHandler);
+                window.removeEventListener('touchend', endHandler);
+            };
+            window.addEventListener('mousemove', moveHandler);
+            window.addEventListener('mouseup', endHandler);
+            window.addEventListener('touchmove', moveHandler, { passive: false });
+            window.addEventListener('touchend', endHandler);
+        }
+
+        function handleMove(e) { if (e.type === 'touchmove') e.preventDefault(); }
+
+        function handleEnd(e) {
+            if (isProcessing || !currentTeam) return;
+            const touchEndY = e.type.includes('touch') ? e.changedTouches[0].clientY : e.clientY;
+            const touchEndX = e.type.includes('touch') ? e.changedTouches[0].clientX : e.clientX;
+            const diffY = touchEndY - touchStartY;
+            const diffX = touchEndX - touchStartX;
+            if (diffY > DRAG_THRESHOLD) {
+                isProcessing = true;
+                undo();
+                setTimeout(() => { isProcessing = false; }, CLICK_COOLDOWN);
+            } else if (Math.abs(diffY) < DRAG_THRESHOLD && Math.abs(diffX) < DRAG_THRESHOLD) {
+                isProcessing = true;
+                addPoint(currentTeam);
+                setTimeout(() => { isProcessing = false; }, CLICK_COOLDOWN);
+            }
+            currentTeam = null;
+        }
+
+        function saveHistory() {
+            state.history.push(JSON.stringify({
+                pointsA: state.pointsA, pointsB: state.pointsB,
+                gamesA: state.gamesA, gamesB: state.gamesB,
+                setsA: state.setsA, setsB: state.setsB,
+                isTieBreak: state.isTieBreak, isMatchTieBreak: state.isMatchTieBreak
+            }));
+            if (state.history.length > 30) state.history.shift();
+        }
+
+        function undo() {
+            if (state.history.length > 0) {
+                const lastState = JSON.parse(state.history.pop());
+                Object.assign(state, lastState);
+                updateDisplay();
+            }
+        }
+
+        function confirmReset() {
+            if (confirm("Deseja realmente resetar a partida?")) location.reload();
+        }
+
+        // Detectar mudanças de orientação
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                window.scrollTo(0, 0);
+            }, 100);
+        });
+    </script>
+</body>
+</html>
